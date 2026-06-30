@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive 3D Torus</title>
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+      // 1. Scene, Camera, and Renderer Setup
+      const s = new THREE.Scene();
+      const c = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000,
+      );
+
+      // Fixed typo: "Animation: true" changed to "antialias: true" for smoother edges
+      const r = new THREE.WebGLRenderer({ antialias: true });
+      r.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(r.domElement);
+
+      // Position camera along the Z axis
+      c.position.z = 5;
+
+      // 2. Geometry, Material, and Mesh (The Donut)
+      const g = new THREE.TorusGeometry(1.5, 0.4, 16, 100);
+      const m = new THREE.MeshNormalMaterial({ wireframe: true });
+      const mesh = new THREE.Mesh(g, m);
+      s.add(mesh);
+
+      // 3. Mouse Interaction Tracking
+      let mx = 0,
+        my = 0;
+      window.onmousemove = (e) => {
+        mx = (e.clientX - window.innerWidth / 2) * 0.005;
+        my = (e.clientY - window.innerHeight / 2) * 0.005;
+      };
+
+      // 4. Handle Window Resize dynamically
+      window.addEventListener("resize", () => {
+        c.aspect = window.innerWidth / window.innerHeight;
+        c.updateProjectionMatrix();
+        r.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // 5. Animation Loop
+      function animate() {
+        requestAnimationFrame(animate);
+
+        // Constant auto-rotation
+        mesh.rotation.x += 0.01;
+        mesh.rotation.y += 0.01;
+
+        // Smooth lerp easing toward mouse position
+        mesh.rotation.x += (my - mesh.rotation.x) * 0.1;
+        mesh.rotation.y += (mx - mesh.rotation.y) * 0.1;
+
+        r.render(s, c);
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
